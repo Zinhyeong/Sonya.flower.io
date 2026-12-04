@@ -1,0 +1,366 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Sonya <3</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #080612;
+    overflow: hidden;
+    height: 100vh;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.message {
+    position: absolute;
+    z-index: 2;
+    bottom: 7%;
+    width: 100%;
+    text-align: center;
+    opacity: 0;
+    animation: reveal 3s ease forwards;
+    animation-delay: 5s;
+    pointer-events: none;
+}
+
+.message h1 {
+    font-size: clamp(35px, 6vw, 58px);
+    font-weight: 300;
+    letter-spacing: 7px;
+    background: linear-gradient(
+        90deg, #ff8acb, #ffffff, #d89aff
+    );
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+.message p {
+    color: #d3b8df;
+    font-size: 13px;
+    letter-spacing: 4px;
+    margin-top: 12px;
+}
+
+@keyframes reveal {
+    to { opacity: 1; }
+}
+
+.glow {
+    position: absolute;
+    width: 350px;
+    height: 350px;
+    top: 20%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #c13bff;
+    filter: blur(150px);
+    opacity: 0.13;
+}
+</style>
+</head>
+
+<body>
+
+<div class="glow"></div>
+<canvas id="flower"></canvas>
+
+<div class="message">
+    <h1>For Sonya <3</h1>
+    <p>EVEN IN A WORLD OF 0s AND 1s, YOU ARE MY ONLY ONE</p>
+</div>
+
+<script>
+const canvas = document.getElementById("flower");
+const ctx = canvas.getContext("2d");
+
+let width, height;
+let particles = [];
+let animationStart = performance.now();
+
+const random = (min, max) =>
+    Math.random() * (max - min) + min;
+
+class BinaryParticle {
+    constructor(x, y, color, size) {
+        this.x = random(0, width);
+        this.y = random(0, height);
+
+        this.targetX = x;
+        this.targetY = y;
+
+        this.color = color;
+        this.size = size;
+
+        this.char = Math.random() > 0.5 ? "1" : "0";
+        this.delay = random(0, 2.5);
+    }
+
+    draw(progress) {
+        const eased = 1 - Math.pow(1 - progress, 3);
+
+        const x = this.x + (this.targetX - this.x) * eased;
+        const y = this.y + (this.targetY - this.y) * eased;
+
+        ctx.font = `bold ${this.size}px monospace`;
+        ctx.fillStyle = this.color;
+
+        ctx.globalAlpha = 0.35 + eased * 0.65;
+        ctx.shadowBlur = 0;
+
+        ctx.fillText(this.char, x, y);
+
+        ctx.globalAlpha = 1;
+        ctx.shadowBlur = 0;
+    }
+}
+
+function addPetal(cx, cy, rx, ry, rotation, colors, density) {
+
+    for (let i = 0; i < density; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const radius = Math.sqrt(Math.random());
+
+        const px = Math.cos(angle) * rx * radius;
+        const py = Math.sin(angle) * ry * radius;
+
+        const x = cx + px * Math.cos(rotation)
+                    - py * Math.sin(rotation);
+
+        const y = cy + px * Math.sin(rotation)
+                    + py * Math.cos(rotation);
+
+        const color = colors[
+            Math.floor(Math.random() * colors.length)
+        ];
+
+        particles.push(new BinaryParticle(
+            x, y, color, random(8, 12)
+        ));
+    }
+}
+
+
+function createRose() {
+
+    particles = [];
+
+    const cx = width / 2;
+    const cy = height * 0.35;
+
+    const scale = Math.min(width / 600, height / 650, 1);
+
+    const pink = [
+        "#ff4fa3",
+        "#ff75b5",
+        "#ff9dcc",
+        "#ffc1df",
+        "#e849a0",
+        "#d82b91"
+    ];
+
+    const lightPink = [
+        "#ffd5e9",
+        "#ffb5d8",
+        "#ff8fc9",
+        "#f75ba9"
+    ];
+
+    const green = [
+        "#4ade80",
+        "#86efac",
+        "#22c55e",
+        "#16a34a",
+        "#a3f5b5"
+    ];
+
+
+    for (let i = 0; i < 6; i++) {
+        const a = i * Math.PI / 3;
+
+        addPetal(
+            cx + Math.cos(a) * 37 * scale,
+            cy + Math.sin(a) * 27 * scale,
+            49 * scale,
+            78 * scale,
+            a,
+            pink,
+            270
+        );
+    }
+
+
+    for (let i = 0; i < 5; i++) {
+        const a = i * Math.PI * 2 / 5;
+
+        addPetal(
+            cx + Math.cos(a) * 17 * scale,
+            cy + Math.sin(a) * 13 * scale,
+            35 * scale,
+            57 * scale,
+            a + 0.3,
+            lightPink,
+            150
+        );
+    }
+
+    for (let i = 0; i < 4; i++) {
+        const a = i * Math.PI / 2;
+
+        addPetal(
+            cx + Math.cos(a) * 8 * scale,
+            cy + Math.sin(a) * 7 * scale,
+            23 * scale,
+            39 * scale,
+            a + 0.5,
+            pink,
+            110
+        );
+    }
+
+
+    addPetal(
+        cx, cy,
+        17 * scale,
+        23 * scale,
+        0,
+        lightPink,
+        100
+    );
+
+
+    for (let i = 0; i < 55; i++) {
+        const angle = i * 0.35;
+        const radius = i * 0.23 * scale;
+
+        particles.push(new BinaryParticle(
+            cx + Math.cos(angle) * radius,
+            cy + Math.sin(angle) * radius,
+            "#fff0f8",
+            10 * scale
+        ));
+    }
+
+
+    const stemStart = cy + 65 * scale;
+    const stemEnd = Math.min(height * 0.79, cy + 280 * scale);
+
+    for (let i = 0; i < 230; i++) {
+        const t = Math.random();
+
+        const x = cx
+            - 17 * scale * Math.sin(t * Math.PI)
+            + random(-3, 3) * scale;
+
+        const y = stemStart + (stemEnd - stemStart) * t;
+
+        particles.push(new BinaryParticle(
+            x, y, green[Math.floor(Math.random() * green.length)],
+            random(8, 12) * scale
+        ));
+    }
+
+
+    function addLeaf(startX, startY, direction) {
+
+        for (let i = 0; i < 125; i++) {
+
+            const t = Math.random();
+            const side = random(-1, 1);
+
+            const x = startX
+                + direction * t * 90 * scale
+                + side * Math.sin(t * Math.PI) * 25 * scale;
+
+            const y = startY
+                - t * 48 * scale
+                + Math.abs(side) * 8 * scale;
+
+            particles.push(new BinaryParticle(
+                x, y,
+                green[Math.floor(Math.random() * green.length)],
+                random(8, 11) * scale
+            ));
+        }
+    }
+
+    addLeaf(cx -30 * scale, cy + 155 * scale, -1);
+    addLeaf(cx  * scale, cy + 210 * scale, 1);
+}
+
+const stars = Array.from({length: 100}, () => ({
+    x: Math.random() * window.innerWidth,
+    y: Math.random() * window.innerHeight,
+    size: Math.random() * 2,
+    alpha: Math.random()
+}));
+
+function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+
+    width = window.innerWidth;
+    height = window.innerHeight;
+
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+
+    canvas.style.width = width + "px";
+    canvas.style.height = height + "px";
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    createRose();
+}
+
+window.addEventListener("resize", resize);
+resize();
+
+
+function animate(now) {
+
+    ctx.clearRect(0, 0, width, height);
+
+ 
+    stars.forEach(star => {
+        ctx.fillStyle = `rgba(255,255,255,${star.alpha})`;
+        ctx.fillRect(star.x, star.y, star.size, star.size);
+    });
+
+    const elapsed = (now - animationStart) / 1000;
+
+
+    particles.forEach(particle => {
+
+        const progress = Math.max(
+            0,
+            Math.min(1, (elapsed - particle.delay) / 3)
+        );
+
+        particle.draw(progress);
+    });
+
+    requestAnimationFrame(animate);
+}
+
+requestAnimationFrame(animate);
+
+</script>
+
+</body>
+</html>
